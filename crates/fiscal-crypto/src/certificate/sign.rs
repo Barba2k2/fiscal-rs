@@ -421,7 +421,7 @@ pub fn sign_cte_event_xml_with_algorithm(
 pub fn rsa_sha1_base64(data: &[u8], private_key_pem: &str) -> Result<String, FiscalError> {
     use pkcs8::DecodePrivateKey as _;
 
-    let private_key = rsa::RsaPrivateKey::from_pkcs8_pem(private_key_pem)
+    let private_key = rsa::PrivateKey::from_pkcs8_pem(private_key_pem)
         .map_err(|e| FiscalError::Certificate(format!("Failed to parse private key: {e}")))?;
 
     let hash = sha1::Sha1::digest(data);
@@ -521,7 +521,7 @@ pub fn sign_sp_lote_xml(
     // 6. RSA-SHA1 sign (pure Rust)
     use pkcs8::DecodePrivateKey as _;
 
-    let private_key = rsa::RsaPrivateKey::from_pkcs8_pem(private_key_pem)
+    let private_key = rsa::PrivateKey::from_pkcs8_pem(private_key_pem)
         .map_err(|e| FiscalError::Certificate(format!("Failed to parse private key: {e}")))?;
 
     let raw_hash = sha1::Sha1::digest(canonical_signed_info.as_bytes());
@@ -608,7 +608,7 @@ fn sign_xml_generic(
     // 9. RSA sign the canonical SignedInfo with the selected digest algorithm
     use pkcs8::DecodePrivateKey as _;
 
-    let private_key = rsa::RsaPrivateKey::from_pkcs8_pem(private_key_pem)
+    let private_key = rsa::PrivateKey::from_pkcs8_pem(private_key_pem)
         .map_err(|e| FiscalError::Certificate(format!("Failed to parse private key: {e}")))?;
 
     // Compute raw digest bytes (not base64)

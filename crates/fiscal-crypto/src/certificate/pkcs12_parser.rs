@@ -520,7 +520,7 @@ const OID_SHA256: &str = "2.16.840.1.101.3.4.2.1";
 ///
 /// Returns an error if verification fails (e.g., wrong password).
 fn verify_pfx_mac(
-    mac_data: &pkcs12::mac_data::MacData,
+    mac_data: &pkcs12::MacData,
     auth_safe_bytes: &[u8],
     password: &str,
 ) -> Result<(), FiscalError> {
@@ -543,7 +543,7 @@ fn verify_pfx_mac(
         .map_err(|e| FiscalError::Certificate(format!("MAC key derivation: {e}")))?;
 
         use hmac::Mac as _;
-        let mut mac = <hmac::Hmac<sha2::Sha256> as hmac::Mac>::new_from_slice(&mac_key)
+        let mut mac = <hmac::Hmac<sha2::Sha256> as hmac::KeyInit>::new_from_slice(&mac_key)
             .map_err(|e| FiscalError::Certificate(format!("HMAC-SHA256 init: {e}")))?;
         mac.update(auth_safe_bytes);
         let computed = mac.finalize().into_bytes();
@@ -560,7 +560,7 @@ fn verify_pfx_mac(
         .map_err(|e| FiscalError::Certificate(format!("MAC key derivation: {e}")))?;
 
         use hmac::Mac as _;
-        let mut mac = <hmac::Hmac<sha1::Sha1> as hmac::Mac>::new_from_slice(&mac_key)
+        let mut mac = <hmac::Hmac<sha1::Sha1> as hmac::KeyInit>::new_from_slice(&mac_key)
             .map_err(|e| FiscalError::Certificate(format!("HMAC-SHA1 init: {e}")))?;
         mac.update(auth_safe_bytes);
         let computed = mac.finalize().into_bytes();
