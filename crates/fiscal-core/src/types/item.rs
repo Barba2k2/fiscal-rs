@@ -65,6 +65,10 @@ pub struct InvoiceItemData {
     /// Classificação para subapuração do IBS na ZFM (`tpCredPresIBSZFM`).
     /// PL_010 only — emitted inside `<prod>` after `<cBenef>`.
     pub tp_cred_pres_ibs_zfm: Option<String>,
+    /// Emit only the IBS/CBS group inside `<imposto>`. Credit and debit notes (`finNFe` 5 and 6)
+    /// refuse ICMS, IPI, II, ISSQN, PIS and COFINS (NT 2025.002, rule B25-80).
+    #[serde(default)]
+    pub ibs_cbs_only: bool,
     /// Crédito presumido ICMS entries (`gCred`). Optional — up to 4 per item.
     #[serde(default)]
     pub g_cred: Vec<GCredData>,
@@ -276,6 +280,7 @@ impl InvoiceItemData {
             cest_cnpj_fab: None,
             c_benef: None,
             tp_cred_pres_ibs_zfm: None,
+            ibs_cbs_only: false,
             g_cred: Vec::new(),
             extipi: None,
             x_ped: None,
@@ -421,6 +426,11 @@ impl InvoiceItemData {
     /// Set the IBS ZFM credit classification (`tpCredPresIBSZFM`). PL_010 only.
     pub fn tp_cred_pres_ibs_zfm(mut self, v: impl Into<String>) -> Self {
         self.tp_cred_pres_ibs_zfm = Some(v.into());
+        self
+    }
+    /// Emit only the IBS/CBS group inside `<imposto>` (credit and debit notes, rule B25-80).
+    pub fn ibs_cbs_only(mut self, v: bool) -> Self {
+        self.ibs_cbs_only = v;
         self
     }
     /// Set crédito presumido ICMS entries (`gCred`). Up to 4 per item.

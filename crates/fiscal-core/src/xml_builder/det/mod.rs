@@ -85,10 +85,22 @@ pub(crate) fn build_det(
     );
 
     let has_issqn = item.issqn.is_some();
+    if item.ibs_cbs_only
+        && (has_issqn
+            || item.ipi_cst.is_some()
+            || item.ii_v_bc.is_some()
+            || item.pis_st.is_some()
+            || item.cofins_st.is_some())
+    {
+        return Err(FiscalError::InvalidTaxData(format!(
+            "Item {}: an IBS/CBS-only item cannot carry another tax group",
+            item.item_number
+        )));
+    }
 
     // Build ICMS (skipped when item has ISSQN)
     let mut icms_totals = IcmsTotals::default();
-    let icms_xml = if has_issqn {
+    let icms_xml = if has_issqn || item.ibs_cbs_only {
         String::new()
     } else {
         let icms_variant = build_icms_variant(item, is_simples)?;
@@ -204,13 +216,13 @@ pub(crate) fn build_det(
     // PIS or PISST (mutually exclusive per PHP sped-nfe)
     if let Some(ref pis_st) = item.pis_st {
         imposto_children.push(tax_pis_cofins_ipi::build_pis_st_xml(pis_st));
-    } else {
+    } else if !item.ibs_cbs_only {
         imposto_children.push(pis_xml);
     }
     // COFINS or COFINSST (mutually exclusive per PHP sped-nfe)
     if let Some(ref cofins_st) = item.cofins_st {
         imposto_children.push(tax_pis_cofins_ipi::build_cofins_st_xml(cofins_st));
-    } else {
+    } else if !item.ibs_cbs_only {
         imposto_children.push(cofins_xml);
     }
     if !ii_xml.is_empty() {

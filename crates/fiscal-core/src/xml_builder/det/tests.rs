@@ -2650,3 +2650,33 @@ fn v_item_emitted_for_item_without_ibs_cbs_when_another_item_has_it() {
         "vItem must be emitted even for items without IBS/CBS when another item has it"
     );
 }
+
+#[test]
+fn ibs_cbs_only_item_emits_no_other_tax_group() {
+    let ibs_cbs = crate::tax_ibs_cbs::IbsCbsData::new("800", "800001").g_transf_cred(
+        crate::tax_ibs_cbs::GTransfCredData::new("2026-12", "10.00", "5.00"),
+    );
+    let mut data = sample_build_data();
+    data.schema_version = crate::types::SchemaVersion::PL010;
+    let item = sample_item().ibs_cbs(ibs_cbs).ibs_cbs_only(true);
+
+    let result = build_det(&item, &data).expect("build_det should succeed");
+
+    assert!(
+        result.xml.contains(
+            "<imposto><IBSCBS><CST>800</CST><cClassTrib>800001</cClassTrib><gTransfCred>\
+             <competApur>2026-12</competApur><vIBS>10.00</vIBS><vCBS>5.00</vCBS>\
+             </gTransfCred></IBSCBS></imposto>"
+        ),
+        "{}",
+        result.xml
+    );
+    assert_eq!(result.icms_totals, IcmsTotals::default());
+}
+
+#[test]
+fn ibs_cbs_only_item_refuses_another_tax_group() {
+    let item = sample_item().ipi_cst("50").ibs_cbs_only(true);
+
+    assert!(build_det(&item, &sample_build_data()).is_err());
+}
