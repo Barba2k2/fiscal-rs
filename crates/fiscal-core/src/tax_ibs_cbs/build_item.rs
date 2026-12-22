@@ -91,6 +91,12 @@ fn build_g_ibs_cbs(data: &GIbsCbsData) -> String {
     let v_ibs_val = data.v_ibs.as_deref().unwrap_or("0.00");
     children.push(tag("vIBS", &[], TagContent::Text(v_ibs_val)));
     children.push(build_g_cbs(&data.g_cbs));
+    if let Some(ref g) = data.g_trib_regular {
+        children.push(build_g_trib_regular(g));
+    }
+    if let Some(ref g) = data.g_trib_compra_gov {
+        children.push(build_g_trib_compra_gov(g));
+    }
     tag("gIBSCBS", &[], TagContent::Children(children))
 }
 
@@ -469,14 +475,6 @@ pub fn build_ibs_cbs_xml(data: &IbsCbsData) -> String {
     // gIBSCBS (ad-valorem) -- choice with gIBSCBSMono
     if let Some(ref g) = data.g_ibs_cbs {
         children.push(build_g_ibs_cbs(g));
-    }
-    // gTribRegular -- appended inside IBSCBS after gIBSCBS
-    if let Some(ref g) = data.g_trib_regular {
-        children.push(build_g_trib_regular(g));
-    }
-    // gTribCompraGov
-    if let Some(ref g) = data.g_trib_compra_gov {
-        children.push(build_g_trib_compra_gov(g));
     }
     // gIBSCBSMono -- choice with gIBSCBS
     if let Some(ref g) = data.g_ibs_cbs_mono {

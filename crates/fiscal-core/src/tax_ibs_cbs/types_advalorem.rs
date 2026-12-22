@@ -225,6 +225,10 @@ pub struct GIbsCbsData {
     pub v_ibs: Option<String>,
     /// CBS sub-group.
     pub g_cbs: GCbsData,
+    /// Tributacao regular (`gTribRegular`). Optional.
+    pub g_trib_regular: Option<GTribRegularData>,
+    /// Tributacao compra governamental (`gTribCompraGov`). Optional.
+    pub g_trib_compra_gov: Option<GTribCompraGovData>,
 }
 
 impl GIbsCbsData {
@@ -241,11 +245,23 @@ impl GIbsCbsData {
             g_ibs_mun,
             v_ibs: None,
             g_cbs,
+            g_trib_regular: None,
+            g_trib_compra_gov: None,
         }
     }
     /// Override the total IBS value.
     pub fn v_ibs(mut self, v: impl Into<String>) -> Self {
         self.v_ibs = Some(v.into());
+        self
+    }
+    /// Set tributacao regular.
+    pub fn g_trib_regular(mut self, v: GTribRegularData) -> Self {
+        self.g_trib_regular = Some(v);
+        self
+    }
+    /// Set tributacao compra governamental.
+    pub fn g_trib_compra_gov(mut self, v: GTribCompraGovData) -> Self {
+        self.g_trib_compra_gov = Some(v);
         self
     }
 }

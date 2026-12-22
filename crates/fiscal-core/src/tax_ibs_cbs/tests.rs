@@ -142,27 +142,46 @@ fn ibs_cbs_tot_with_gibs_and_gcbs() {
     assert!(xml.contains("<vCBS>90.00</vCBS>"));
 }
 
+fn empty_g_ibs_cbs() -> GIbsCbsData {
+    GIbsCbsData::new(
+        "1000.00",
+        GIbsUfData::default(),
+        GIbsMunData::default(),
+        GCbsData::default(),
+    )
+}
+
 #[test]
 fn trib_regular_xml() {
-    let data = IbsCbsData::new("00", "12345678").g_trib_regular(GTribRegularData::new(
-        "01", "99999999", "18.0000", "180.00", "5.0000", "50.00", "9.0000", "90.00",
+    let data = IbsCbsData::new("00", "12345678").g_ibs_cbs(empty_g_ibs_cbs().g_trib_regular(
+        GTribRegularData::new(
+            "01", "99999999", "18.0000", "180.00", "5.0000", "50.00", "9.0000", "90.00",
+        ),
     ));
     let xml = build_ibs_cbs_xml(&data);
     assert!(xml.contains("<gTribRegular>"));
     assert!(xml.contains("<CSTReg>01</CSTReg>"));
     assert!(xml.contains("<pAliqEfetRegCBS>9.0000</pAliqEfetRegCBS>"));
     assert!(xml.contains("<vTribRegCBS>90.00</vTribRegCBS>"));
+    assert!(
+        xml.contains("</gCBS><gTribRegular>") && xml.contains("</gTribRegular></gIBSCBS>"),
+        "gTribRegular is the child of gIBSCBS right after gCBS (NT 2025.002, parent UB15): {xml}"
+    );
 }
 
 #[test]
 fn trib_compra_gov_xml() {
-    let data = IbsCbsData::new("00", "12345678").g_trib_compra_gov(GTribCompraGovData::new(
-        "18.0000", "180.00", "5.0000", "50.00", "9.0000", "90.00",
+    let data = IbsCbsData::new("00", "12345678").g_ibs_cbs(empty_g_ibs_cbs().g_trib_compra_gov(
+        GTribCompraGovData::new("18.0000", "180.00", "5.0000", "50.00", "9.0000", "90.00"),
     ));
     let xml = build_ibs_cbs_xml(&data);
     assert!(xml.contains("<gTribCompraGov>"));
     assert!(xml.contains("<pAliqIBSUF>18.0000</pAliqIBSUF>"));
     assert!(xml.contains("<vTribCBS>90.00</vTribCBS>"));
+    assert!(
+        xml.contains("</gCBS><gTribCompraGov>") && xml.contains("</gTribCompraGov></gIBSCBS>"),
+        "gTribCompraGov is the child of gIBSCBS right after gCBS (NT 2025.002, parent UB15): {xml}"
+    );
 }
 
 #[test]

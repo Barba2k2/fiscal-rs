@@ -38,7 +38,8 @@ mod tests;
 /// Complete IBS/CBS data for a single invoice item: `<IBSCBS>` inside `<imposto>`.
 ///
 /// Follows the PHP `tagIBSCBS` + all appended sub-groups.
-/// `gIBSCBS` and `gIBSCBSMono` are mutually exclusive (choice).
+/// The NT (UB14k) allows only one of `gIBSCBS`, `gIBSCBSMono`, `gTransfCred` and
+/// `gAjusteCompet`; the caller sets the one its CST requires.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 #[cfg_attr(feature = "ts", derive(ts_rs::TS))]
@@ -53,10 +54,6 @@ pub struct IbsCbsData {
     pub ind_doacao: bool,
     /// Tributacao ad-valorem (`gIBSCBS`). Optional -- choice with `g_ibs_cbs_mono`.
     pub g_ibs_cbs: Option<GIbsCbsData>,
-    /// Tributacao regular (`gTribRegular`). Optional.
-    pub g_trib_regular: Option<GTribRegularData>,
-    /// Tributacao compra governamental (`gTribCompraGov`). Optional.
-    pub g_trib_compra_gov: Option<GTribCompraGovData>,
     /// Monofasico (`gIBSCBSMono`). Optional -- choice with `g_ibs_cbs`.
     pub g_ibs_cbs_mono: Option<GIbsCbsMonoData>,
     /// Transferencia de credito (`gTransfCred`). Optional.
@@ -88,16 +85,6 @@ impl IbsCbsData {
     /// Set tributacao ad-valorem.
     pub fn g_ibs_cbs(mut self, v: GIbsCbsData) -> Self {
         self.g_ibs_cbs = Some(v);
-        self
-    }
-    /// Set tributacao regular.
-    pub fn g_trib_regular(mut self, v: GTribRegularData) -> Self {
-        self.g_trib_regular = Some(v);
-        self
-    }
-    /// Set tributacao compra governamental.
-    pub fn g_trib_compra_gov(mut self, v: GTribCompraGovData) -> Self {
-        self.g_trib_compra_gov = Some(v);
         self
     }
     /// Set monofasico.
