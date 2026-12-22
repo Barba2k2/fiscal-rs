@@ -192,6 +192,48 @@ fn builder_operation_type_and_purpose() {
 }
 
 #[test]
+fn builder_finality_5_credit_note_with_tp_nf_credito() {
+    let built = nfe_builder()
+        .purpose_code(5)
+        .tp_nf_credito("01")
+        .add_item(common::sample_item())
+        .payments(vec![common::sample_payment()])
+        .build()
+        .unwrap();
+    let xml = built.xml();
+    assert!(xml.contains("<finNFe>5</finNFe><tpNFCredito>01</tpNFCredito><indFinal>"));
+    assert!(!xml.contains("<tpNFDebito>"));
+}
+
+#[test]
+fn builder_finality_6_debit_note_with_tp_nf_debito() {
+    let built = nfe_builder()
+        .purpose_code(6)
+        .tp_nf_debito("09")
+        .add_item(common::sample_item())
+        .payments(vec![common::sample_payment()])
+        .build()
+        .unwrap();
+    let xml = built.xml();
+    assert!(xml.contains("<finNFe>6</finNFe><tpNFDebito>09</tpNFDebito><indFinal>"));
+    assert!(!xml.contains("<tpNFCredito>"));
+}
+
+#[test]
+fn builder_finality_1_without_debit_or_credit_type() {
+    let built = nfe_builder()
+        .purpose_code(1)
+        .add_item(common::sample_item())
+        .payments(vec![common::sample_payment()])
+        .build()
+        .unwrap();
+    let xml = built.xml();
+    assert!(xml.contains("<finNFe>1</finNFe><indFinal>"));
+    assert!(!xml.contains("<tpNFDebito>"));
+    assert!(!xml.contains("<tpNFCredito>"));
+}
+
+#[test]
 fn builder_intermediary_indicator() {
     let built = nfe_builder()
         .intermediary_indicator("1")

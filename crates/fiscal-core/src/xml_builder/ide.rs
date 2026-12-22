@@ -66,6 +66,16 @@ pub(crate) fn build_ide(
         tag("cDV", &[], TagContent::Text(&access_key[43..44])),
         tag("tpAmb", &[], TagContent::Text(data.environment.as_str())),
         tag("finNFe", &[], TagContent::Text(&fin_nfe)),
+    ]);
+
+    if let Some(ref tp) = data.tp_nf_debito {
+        children.push(tag("tpNFDebito", &[], TagContent::Text(tp)));
+    }
+    if let Some(ref tp) = data.tp_nf_credito {
+        children.push(tag("tpNFCredito", &[], TagContent::Text(tp)));
+    }
+
+    children.extend([
         tag(
             "indFinal",
             &[],

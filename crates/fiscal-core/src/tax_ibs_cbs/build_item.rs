@@ -150,7 +150,7 @@ fn build_g_trib_compra_gov(data: &GTribCompraGovData) -> String {
     )
 }
 
-fn build_g_ibs_cbs_mono(data: &GIbsCbsMonoData) -> String {
+fn build_g_ibs_mono_ad_rem(data: &GIbsMonoAdRemData) -> String {
     let mut children: Vec<String> = Vec::new();
     if let Some(ref p) = data.g_mono_padrao {
         children.push(tag(
@@ -159,9 +159,7 @@ fn build_g_ibs_cbs_mono(data: &GIbsCbsMonoData) -> String {
             TagContent::Children(vec![
                 tag("qBCMono", &[], TagContent::Text(&p.q_bc_mono)),
                 tag("adRemIBS", &[], TagContent::Text(&p.ad_rem_ibs)),
-                tag("adRemCBS", &[], TagContent::Text(&p.ad_rem_cbs)),
                 tag("vIBSMono", &[], TagContent::Text(&p.v_ibs_mono)),
-                tag("vCBSMono", &[], TagContent::Text(&p.v_cbs_mono)),
             ]),
         ));
     }
@@ -173,6 +171,107 @@ fn build_g_ibs_cbs_mono(data: &GIbsCbsMonoData) -> String {
                 tag("qBCMonoReten", &[], TagContent::Text(&r.q_bc_mono_reten)),
                 tag("adRemIBSReten", &[], TagContent::Text(&r.ad_rem_ibs_reten)),
                 tag("vIBSMonoReten", &[], TagContent::Text(&r.v_ibs_mono_reten)),
+            ]),
+        ));
+    }
+    if let Some(ref r) = data.g_mono_ret {
+        children.push(tag(
+            "gMonoRet",
+            &[],
+            TagContent::Children(vec![tag(
+                "vIBSMonoRet",
+                &[],
+                TagContent::Text(&r.v_ibs_mono_ret),
+            )]),
+        ));
+    }
+    if let Some(ref d) = data.gp_bio_diferenca {
+        children.push(tag(
+            "gpBioDiferenca",
+            &[],
+            TagContent::Children(vec![
+                tag("qBCBioComb", &[], TagContent::Text(&d.q_bc_bio_comb)),
+                tag("vIBSDiferenca", &[], TagContent::Text(&d.v_ibs_diferenca)),
+            ]),
+        ));
+    }
+    tag("gIBSMonoAdRem", &[], TagContent::Children(children))
+}
+
+fn build_g_ibs_mono_ad_valorem(data: &GIbsMonoAdValoremData) -> String {
+    let mut children: Vec<String> = Vec::new();
+    if let Some(ref p) = data.g_mono_padrao {
+        children.push(tag(
+            "gMonoPadrao",
+            &[],
+            TagContent::Children(vec![
+                tag("vBCMono", &[], TagContent::Text(&p.v_bc_mono)),
+                tag("pAliqMonoUF", &[], TagContent::Text(&p.p_aliq_mono_uf)),
+                tag("vIBSMonoUF", &[], TagContent::Text(&p.v_ibs_mono_uf)),
+                tag("pAliqMonoMun", &[], TagContent::Text(&p.p_aliq_mono_mun)),
+                tag("vIBSMonoMun", &[], TagContent::Text(&p.v_ibs_mono_mun)),
+                tag("vIBSMono", &[], TagContent::Text(&p.v_ibs_mono)),
+            ]),
+        ));
+    }
+    if let Some(ref r) = data.g_mono_reten {
+        children.push(tag(
+            "gMonoReten",
+            &[],
+            TagContent::Children(vec![
+                tag("vBCMonoReten", &[], TagContent::Text(&r.v_bc_mono_reten)),
+                tag(
+                    "pAliqMonoReten",
+                    &[],
+                    TagContent::Text(&r.p_aliq_mono_reten),
+                ),
+                tag("vIBSMonoReten", &[], TagContent::Text(&r.v_ibs_mono_reten)),
+            ]),
+        ));
+    }
+    if let Some(ref r) = data.g_mono_ret {
+        children.push(tag(
+            "gMonoRet",
+            &[],
+            TagContent::Children(vec![tag(
+                "vIBSMonoRet",
+                &[],
+                TagContent::Text(&r.v_ibs_mono_ret),
+            )]),
+        ));
+    }
+    if let Some(ref d) = data.gp_bio_diferenca {
+        children.push(tag(
+            "gpBioDiferenca",
+            &[],
+            TagContent::Children(vec![
+                tag("qBCBioComb", &[], TagContent::Text(&d.q_bc_bio_comb)),
+                tag("vIBSDiferenca", &[], TagContent::Text(&d.v_ibs_diferenca)),
+            ]),
+        ));
+    }
+    tag("gIBSMonoAdValorem", &[], TagContent::Children(children))
+}
+
+fn build_g_cbs_mono_ad_rem(data: &GCbsMonoAdRemData) -> String {
+    let mut children: Vec<String> = Vec::new();
+    if let Some(ref p) = data.g_mono_padrao {
+        children.push(tag(
+            "gMonoPadrao",
+            &[],
+            TagContent::Children(vec![
+                tag("qBCMono", &[], TagContent::Text(&p.q_bc_mono)),
+                tag("adRemCBS", &[], TagContent::Text(&p.ad_rem_cbs)),
+                tag("vCBSMono", &[], TagContent::Text(&p.v_cbs_mono)),
+            ]),
+        ));
+    }
+    if let Some(ref r) = data.g_mono_reten {
+        children.push(tag(
+            "gMonoReten",
+            &[],
+            TagContent::Children(vec![
+                tag("qBCMonoReten", &[], TagContent::Text(&r.q_bc_mono_reten)),
                 tag("adRemCBSReten", &[], TagContent::Text(&r.ad_rem_cbs_reten)),
                 tag("vCBSMonoReten", &[], TagContent::Text(&r.v_cbs_mono_reten)),
             ]),
@@ -182,26 +281,91 @@ fn build_g_ibs_cbs_mono(data: &GIbsCbsMonoData) -> String {
         children.push(tag(
             "gMonoRet",
             &[],
+            TagContent::Children(vec![tag(
+                "vCBSMonoRet",
+                &[],
+                TagContent::Text(&r.v_cbs_mono_ret),
+            )]),
+        ));
+    }
+    if let Some(ref d) = data.gp_bio_diferenca {
+        children.push(tag(
+            "gpBioDiferenca",
+            &[],
             TagContent::Children(vec![
-                tag("qBCMonoRet", &[], TagContent::Text(&r.q_bc_mono_ret)),
-                tag("adRemIBSRet", &[], TagContent::Text(&r.ad_rem_ibs_ret)),
-                tag("vIBSMonoRet", &[], TagContent::Text(&r.v_ibs_mono_ret)),
-                tag("adRemCBSRet", &[], TagContent::Text(&r.ad_rem_cbs_ret)),
-                tag("vCBSMonoRet", &[], TagContent::Text(&r.v_cbs_mono_ret)),
+                tag("qBCBioComb", &[], TagContent::Text(&d.q_bc_bio_comb)),
+                tag("vCBSDiferenca", &[], TagContent::Text(&d.v_cbs_diferenca)),
             ]),
         ));
     }
-    if let Some(ref d) = data.g_mono_dif {
+    tag("gCBSMonoAdRem", &[], TagContent::Children(children))
+}
+
+fn build_g_cbs_mono_ad_valorem(data: &GCbsMonoAdValoremData) -> String {
+    let mut children: Vec<String> = Vec::new();
+    if let Some(ref p) = data.g_mono_padrao {
         children.push(tag(
-            "gMonoDif",
+            "gMonoPadrao",
             &[],
             TagContent::Children(vec![
-                tag("pDifIBS", &[], TagContent::Text(&d.p_dif_ibs)),
-                tag("vIBSMonoDif", &[], TagContent::Text(&d.v_ibs_mono_dif)),
-                tag("pDifCBS", &[], TagContent::Text(&d.p_dif_cbs)),
-                tag("vCBSMonoDif", &[], TagContent::Text(&d.v_cbs_mono_dif)),
+                tag("vBCMono", &[], TagContent::Text(&p.v_bc_mono)),
+                tag("pAliqMonoCBS", &[], TagContent::Text(&p.p_aliq_mono_cbs)),
+                tag("vCBSMono", &[], TagContent::Text(&p.v_cbs_mono)),
             ]),
         ));
+    }
+    if let Some(ref r) = data.g_mono_reten {
+        children.push(tag(
+            "gMonoReten",
+            &[],
+            TagContent::Children(vec![
+                tag("vBCMonoReten", &[], TagContent::Text(&r.v_bc_mono_reten)),
+                tag(
+                    "pAliqMonoReten",
+                    &[],
+                    TagContent::Text(&r.p_aliq_mono_reten),
+                ),
+                tag("vCBSMonoReten", &[], TagContent::Text(&r.v_cbs_mono_reten)),
+            ]),
+        ));
+    }
+    if let Some(ref r) = data.g_mono_ret {
+        children.push(tag(
+            "gMonoRet",
+            &[],
+            TagContent::Children(vec![tag(
+                "vCBSMonoRet",
+                &[],
+                TagContent::Text(&r.v_cbs_mono_ret),
+            )]),
+        ));
+    }
+    if let Some(ref d) = data.gp_bio_diferenca {
+        children.push(tag(
+            "gpBioDiferenca",
+            &[],
+            TagContent::Children(vec![
+                tag("qBCBioComb", &[], TagContent::Text(&d.q_bc_bio_comb)),
+                tag("vCBSDiferenca", &[], TagContent::Text(&d.v_cbs_diferenca)),
+            ]),
+        ));
+    }
+    tag("gCBSMonoAdValorem", &[], TagContent::Children(children))
+}
+
+fn build_g_ibs_cbs_mono(data: &GIbsCbsMonoData) -> String {
+    let mut children: Vec<String> = Vec::new();
+    if let Some(ref g) = data.g_ibs_mono_ad_rem {
+        children.push(build_g_ibs_mono_ad_rem(g));
+    }
+    if let Some(ref g) = data.g_ibs_mono_ad_valorem {
+        children.push(build_g_ibs_mono_ad_valorem(g));
+    }
+    if let Some(ref g) = data.g_cbs_mono_ad_rem {
+        children.push(build_g_cbs_mono_ad_rem(g));
+    }
+    if let Some(ref g) = data.g_cbs_mono_ad_valorem {
+        children.push(build_g_cbs_mono_ad_valorem(g));
     }
     children.push(tag(
         "vTotIBSMonoItem",
@@ -221,6 +385,7 @@ fn build_g_transf_cred(data: &GTransfCredData) -> String {
         "gTransfCred",
         &[],
         TagContent::Children(vec![
+            tag("competApur", &[], TagContent::Text(&data.compet_apur)),
             tag("vIBS", &[], TagContent::Text(&data.v_ibs)),
             tag("vCBS", &[], TagContent::Text(&data.v_cbs)),
         ]),

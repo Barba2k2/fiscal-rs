@@ -47,6 +47,8 @@ pub struct InvoiceBuildData {
     // IDE overrides
     pub operation_type: Option<u8>,
     pub purpose_code: Option<u8>,
+    pub tp_nf_debito: Option<String>,
+    pub tp_nf_credito: Option<String>,
     pub destination_indicator: Option<String>,
     pub intermediary_indicator: Option<String>,
     pub emission_process: Option<String>,

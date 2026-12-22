@@ -41,6 +41,8 @@ fn sample_build_data() -> InvoiceBuildData {
         exit_at: None,
         operation_type: None,
         purpose_code: None,
+        tp_nf_debito: None,
+        tp_nf_credito: None,
         intermediary_indicator: None,
         emission_process: None,
         consumer_type: None,

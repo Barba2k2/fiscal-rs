@@ -12,6 +12,8 @@ use serde::{Deserialize, Serialize};
 #[cfg_attr(feature = "ts", ts(export))]
 #[non_exhaustive]
 pub struct GTransfCredData {
+    /// Competencia de apuracao (`competApur`), formato `AAAA-MM`.
+    pub compet_apur: String,
     /// Valor do IBS a ser transferido (`vIBS`).
     pub v_ibs: String,
     /// Valor da CBS a ser transferida (`vCBS`).
@@ -20,8 +22,13 @@ pub struct GTransfCredData {
 
 impl GTransfCredData {
     /// Create a new `GTransfCredData`.
-    pub fn new(v_ibs: impl Into<String>, v_cbs: impl Into<String>) -> Self {
+    pub fn new(
+        compet_apur: impl Into<String>,
+        v_ibs: impl Into<String>,
+        v_cbs: impl Into<String>,
+    ) -> Self {
         Self {
+            compet_apur: compet_apur.into(),
             v_ibs: v_ibs.into(),
             v_cbs: v_cbs.into(),
         }

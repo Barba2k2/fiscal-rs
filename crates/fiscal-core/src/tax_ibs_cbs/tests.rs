@@ -47,26 +47,38 @@ fn ibs_cbs_with_diferimento() {
 
 #[test]
 fn ibs_cbs_monofasico() {
-    let mono = GIbsCbsMonoData::new("15.00", "10.00").g_mono_padrao(GMonoPadraoData::new(
-        "100.0000", "0.1500", "0.1000", "15.00", "10.00",
-    ));
+    let mono = GIbsCbsMonoData::new("15.00", "10.00")
+        .g_ibs_mono_ad_rem(
+            GIbsMonoAdRemData::new()
+                .g_mono_padrao(GIbsMonoAdRemPadraoData::new("100.0000", "0.1500", "15.00")),
+        )
+        .g_cbs_mono_ad_rem(
+            GCbsMonoAdRemData::new()
+                .g_mono_padrao(GCbsMonoAdRemPadraoData::new("100.0000", "0.1000", "10.00")),
+        );
     let data = IbsCbsData::new("02", "87654321").g_ibs_cbs_mono(mono);
     let xml = build_ibs_cbs_xml(&data);
-    assert!(xml.contains("<gIBSCBSMono>"));
-    assert!(xml.contains("<gMonoPadrao>"));
-    assert!(xml.contains("<qBCMono>100.0000</qBCMono>"));
-    assert!(xml.contains("<vTotIBSMonoItem>15.00</vTotIBSMonoItem>"));
-    assert!(xml.contains("<vTotCBSMonoItem>10.00</vTotCBSMonoItem>"));
+    assert_eq!(
+        xml,
+        "<IBSCBS><CST>02</CST><cClassTrib>87654321</cClassTrib><gIBSCBSMono>\
+         <gIBSMonoAdRem><gMonoPadrao><qBCMono>100.0000</qBCMono><adRemIBS>0.1500</adRemIBS><vIBSMono>15.00</vIBSMono></gMonoPadrao></gIBSMonoAdRem>\
+         <gCBSMonoAdRem><gMonoPadrao><qBCMono>100.0000</qBCMono><adRemCBS>0.1000</adRemCBS><vCBSMono>10.00</vCBSMono></gMonoPadrao></gCBSMonoAdRem>\
+         <vTotIBSMonoItem>15.00</vTotIBSMonoItem><vTotCBSMonoItem>10.00</vTotCBSMonoItem>\
+         </gIBSCBSMono></IBSCBS>"
+    );
 }
 
 #[test]
 fn ibs_cbs_transf_cred() {
-    let data =
-        IbsCbsData::new("03", "11111111").g_transf_cred(GTransfCredData::new("50.00", "30.00"));
+    let data = IbsCbsData::new("03", "11111111")
+        .g_transf_cred(GTransfCredData::new("2025-06", "50.00", "30.00"));
     let xml = build_ibs_cbs_xml(&data);
-    assert!(xml.contains("<gTransfCred>"));
-    assert!(xml.contains("<vIBS>50.00</vIBS>"));
-    assert!(xml.contains("<vCBS>30.00</vCBS>"));
+    assert_eq!(
+        xml,
+        "<IBSCBS><CST>03</CST><cClassTrib>11111111</cClassTrib>\
+         <gTransfCred><competApur>2025-06</competApur><vIBS>50.00</vIBS><vCBS>30.00</vCBS></gTransfCred>\
+         </IBSCBS>"
+    );
 }
 
 #[test]
@@ -227,52 +239,138 @@ fn g_cbs_with_all_sub_groups() {
     assert!(cbs.g_red.is_some());
 }
 
-// ── Coverage: GMonoRetenData, GMonoRetData, GMonoDifData constructors ──
+// ── Coverage: Monofasico reformulated NT 2025.002-RTC v1.60 ────────
 
 #[test]
-fn g_mono_reten_data_new() {
-    let d = GMonoRetenData::new("200.00", "0.2000", "40.00", "0.1000", "20.00");
-    assert_eq!(d.q_bc_mono_reten, "200.00");
-    assert_eq!(d.ad_rem_ibs_reten, "0.2000");
-    assert_eq!(d.v_ibs_mono_reten, "40.00");
-    assert_eq!(d.ad_rem_cbs_reten, "0.1000");
-    assert_eq!(d.v_cbs_mono_reten, "20.00");
+fn ibs_mono_ad_rem_all_sub_groups_exact_xml() {
+    let mono = GIbsCbsMonoData::new("55.00", "0.00").g_ibs_mono_ad_rem(
+        GIbsMonoAdRemData::new()
+            .g_mono_padrao(GIbsMonoAdRemPadraoData::new("100.0000", "0.1500", "15.00"))
+            .g_mono_reten(GIbsMonoAdRemRetenData::new("200.0000", "0.2000", "40.00"))
+            .g_mono_ret(GIbsMonoAdRemRetData::new("22.50"))
+            .gp_bio_diferenca(GIbsMonoAdRemPBioDiferencaData::new("10.0000", "1.50")),
+    );
+    let xml = build_ibs_cbs_xml(&IbsCbsData::new("620", "620004").g_ibs_cbs_mono(mono));
+    assert_eq!(
+        xml,
+        "<IBSCBS><CST>620</CST><cClassTrib>620004</cClassTrib><gIBSCBSMono>\
+         <gIBSMonoAdRem>\
+         <gMonoPadrao><qBCMono>100.0000</qBCMono><adRemIBS>0.1500</adRemIBS><vIBSMono>15.00</vIBSMono></gMonoPadrao>\
+         <gMonoReten><qBCMonoReten>200.0000</qBCMonoReten><adRemIBSReten>0.2000</adRemIBSReten><vIBSMonoReten>40.00</vIBSMonoReten></gMonoReten>\
+         <gMonoRet><vIBSMonoRet>22.50</vIBSMonoRet></gMonoRet>\
+         <gpBioDiferenca><qBCBioComb>10.0000</qBCBioComb><vIBSDiferenca>1.50</vIBSDiferenca></gpBioDiferenca>\
+         </gIBSMonoAdRem>\
+         <vTotIBSMonoItem>55.00</vTotIBSMonoItem><vTotCBSMonoItem>0.00</vTotCBSMonoItem>\
+         </gIBSCBSMono></IBSCBS>"
+    );
 }
 
 #[test]
-fn g_mono_ret_data_new() {
-    let d = GMonoRetData::new("150.00", "0.1500", "22.50", "0.0800", "12.00");
-    assert_eq!(d.q_bc_mono_ret, "150.00");
-    assert_eq!(d.ad_rem_ibs_ret, "0.1500");
-    assert_eq!(d.v_ibs_mono_ret, "22.50");
-    assert_eq!(d.ad_rem_cbs_ret, "0.0800");
-    assert_eq!(d.v_cbs_mono_ret, "12.00");
+fn cbs_mono_ad_rem_all_sub_groups_exact_xml() {
+    let mono = GIbsCbsMonoData::new("0.00", "30.00").g_cbs_mono_ad_rem(
+        GCbsMonoAdRemData::new()
+            .g_mono_padrao(GCbsMonoAdRemPadraoData::new("100.0000", "0.1000", "10.00"))
+            .g_mono_reten(GCbsMonoAdRemRetenData::new("200.0000", "0.1000", "20.00"))
+            .g_mono_ret(GCbsMonoAdRemRetData::new("12.00"))
+            .gp_bio_diferenca(GCbsMonoAdRemPBioDiferencaData::new("10.0000", "0.50")),
+    );
+    let xml = build_ibs_cbs_xml(&IbsCbsData::new("620", "620004").g_ibs_cbs_mono(mono));
+    assert_eq!(
+        xml,
+        "<IBSCBS><CST>620</CST><cClassTrib>620004</cClassTrib><gIBSCBSMono>\
+         <gCBSMonoAdRem>\
+         <gMonoPadrao><qBCMono>100.0000</qBCMono><adRemCBS>0.1000</adRemCBS><vCBSMono>10.00</vCBSMono></gMonoPadrao>\
+         <gMonoReten><qBCMonoReten>200.0000</qBCMonoReten><adRemCBSReten>0.1000</adRemCBSReten><vCBSMonoReten>20.00</vCBSMonoReten></gMonoReten>\
+         <gMonoRet><vCBSMonoRet>12.00</vCBSMonoRet></gMonoRet>\
+         <gpBioDiferenca><qBCBioComb>10.0000</qBCBioComb><vCBSDiferenca>0.50</vCBSDiferenca></gpBioDiferenca>\
+         </gCBSMonoAdRem>\
+         <vTotIBSMonoItem>0.00</vTotIBSMonoItem><vTotCBSMonoItem>30.00</vTotCBSMonoItem>\
+         </gIBSCBSMono></IBSCBS>"
+    );
 }
 
 #[test]
-fn g_mono_dif_data_new() {
-    let d = GMonoDifData::new("10.0000", "1.50", "5.0000", "0.50");
-    assert_eq!(d.p_dif_ibs, "10.0000");
-    assert_eq!(d.v_ibs_mono_dif, "1.50");
-    assert_eq!(d.p_dif_cbs, "5.0000");
-    assert_eq!(d.v_cbs_mono_dif, "0.50");
+fn ibs_mono_ad_valorem_all_sub_groups_exact_xml() {
+    let mono = GIbsCbsMonoData::new("28.00", "0.00").g_ibs_mono_ad_valorem(
+        GIbsMonoAdValoremData::new()
+            .g_mono_padrao(GIbsMonoAdValoremPadraoData::new(
+                "1000.00", "1.2000", "12.00", "0.6000", "6.00", "18.00",
+            ))
+            .g_mono_reten(GIbsMonoAdValoremRetenData::new("500.00", "2.0000", "10.00"))
+            .g_mono_ret(GIbsMonoAdValoremRetData::new("8.00"))
+            .gp_bio_diferenca(GIbsMonoAdValoremPBioDiferencaData::new("15.0000", "2.25")),
+    );
+    let xml = build_ibs_cbs_xml(&IbsCbsData::new("620", "620004").g_ibs_cbs_mono(mono));
+    assert_eq!(
+        xml,
+        "<IBSCBS><CST>620</CST><cClassTrib>620004</cClassTrib><gIBSCBSMono>\
+         <gIBSMonoAdValorem>\
+         <gMonoPadrao><vBCMono>1000.00</vBCMono><pAliqMonoUF>1.2000</pAliqMonoUF><vIBSMonoUF>12.00</vIBSMonoUF><pAliqMonoMun>0.6000</pAliqMonoMun><vIBSMonoMun>6.00</vIBSMonoMun><vIBSMono>18.00</vIBSMono></gMonoPadrao>\
+         <gMonoReten><vBCMonoReten>500.00</vBCMonoReten><pAliqMonoReten>2.0000</pAliqMonoReten><vIBSMonoReten>10.00</vIBSMonoReten></gMonoReten>\
+         <gMonoRet><vIBSMonoRet>8.00</vIBSMonoRet></gMonoRet>\
+         <gpBioDiferenca><qBCBioComb>15.0000</qBCBioComb><vIBSDiferenca>2.25</vIBSDiferenca></gpBioDiferenca>\
+         </gIBSMonoAdValorem>\
+         <vTotIBSMonoItem>28.00</vTotIBSMonoItem><vTotCBSMonoItem>0.00</vTotCBSMonoItem>\
+         </gIBSCBSMono></IBSCBS>"
+    );
 }
 
-// ── Coverage: GIbsCbsMonoData builder setters g_mono_reten, g_mono_ret, g_mono_dif ──
+#[test]
+fn cbs_mono_ad_valorem_all_sub_groups_exact_xml() {
+    let mono = GIbsCbsMonoData::new("0.00", "14.00").g_cbs_mono_ad_valorem(
+        GCbsMonoAdValoremData::new()
+            .g_mono_padrao(GCbsMonoAdValoremPadraoData::new(
+                "1000.00", "0.9000", "9.00",
+            ))
+            .g_mono_reten(GCbsMonoAdValoremRetenData::new("500.00", "1.0000", "5.00"))
+            .g_mono_ret(GCbsMonoAdValoremRetData::new("4.00"))
+            .gp_bio_diferenca(GCbsMonoAdValoremPBioDiferencaData::new("15.0000", "1.10")),
+    );
+    let xml = build_ibs_cbs_xml(&IbsCbsData::new("620", "620004").g_ibs_cbs_mono(mono));
+    assert_eq!(
+        xml,
+        "<IBSCBS><CST>620</CST><cClassTrib>620004</cClassTrib><gIBSCBSMono>\
+         <gCBSMonoAdValorem>\
+         <gMonoPadrao><vBCMono>1000.00</vBCMono><pAliqMonoCBS>0.9000</pAliqMonoCBS><vCBSMono>9.00</vCBSMono></gMonoPadrao>\
+         <gMonoReten><vBCMonoReten>500.00</vBCMonoReten><pAliqMonoReten>1.0000</pAliqMonoReten><vCBSMonoReten>5.00</vCBSMonoReten></gMonoReten>\
+         <gMonoRet><vCBSMonoRet>4.00</vCBSMonoRet></gMonoRet>\
+         <gpBioDiferenca><qBCBioComb>15.0000</qBCBioComb><vCBSDiferenca>1.10</vCBSDiferenca></gpBioDiferenca>\
+         </gCBSMonoAdValorem>\
+         <vTotIBSMonoItem>0.00</vTotIBSMonoItem><vTotCBSMonoItem>14.00</vTotCBSMonoItem>\
+         </gIBSCBSMono></IBSCBS>"
+    );
+}
 
 #[test]
-fn g_ibs_cbs_mono_data_all_setters() {
-    let mono = GIbsCbsMonoData::new("15.00", "10.00")
-        .g_mono_reten(GMonoRetenData::new(
-            "200.00", "0.20", "40.00", "0.10", "20.00",
+fn mono_full_item_all_four_groups_in_nt_order() {
+    let mono = GIbsCbsMonoData::new("83.00", "44.00")
+        .g_ibs_mono_ad_rem(
+            GIbsMonoAdRemData::new()
+                .g_mono_padrao(GIbsMonoAdRemPadraoData::new("100.0000", "0.1500", "15.00")),
+        )
+        .g_ibs_mono_ad_valorem(GIbsMonoAdValoremData::new().g_mono_padrao(
+            GIbsMonoAdValoremPadraoData::new(
+                "1000.00", "1.2000", "12.00", "0.6000", "6.00", "18.00",
+            ),
         ))
-        .g_mono_ret(GMonoRetData::new(
-            "150.00", "0.15", "22.50", "0.08", "12.00",
-        ))
-        .g_mono_dif(GMonoDifData::new("10.00", "1.50", "5.00", "0.50"));
-    assert!(mono.g_mono_reten.is_some());
-    assert!(mono.g_mono_ret.is_some());
-    assert!(mono.g_mono_dif.is_some());
+        .g_cbs_mono_ad_rem(
+            GCbsMonoAdRemData::new()
+                .g_mono_padrao(GCbsMonoAdRemPadraoData::new("100.0000", "0.1000", "10.00")),
+        )
+        .g_cbs_mono_ad_valorem(GCbsMonoAdValoremData::new().g_mono_padrao(
+            GCbsMonoAdValoremPadraoData::new("1000.00", "0.9000", "9.00"),
+        ));
+    let xml = build_ibs_cbs_xml(&IbsCbsData::new("620", "620001").g_ibs_cbs_mono(mono));
+    assert_eq!(
+        xml,
+        "<IBSCBS><CST>620</CST><cClassTrib>620001</cClassTrib><gIBSCBSMono>\
+         <gIBSMonoAdRem><gMonoPadrao><qBCMono>100.0000</qBCMono><adRemIBS>0.1500</adRemIBS><vIBSMono>15.00</vIBSMono></gMonoPadrao></gIBSMonoAdRem>\
+         <gIBSMonoAdValorem><gMonoPadrao><vBCMono>1000.00</vBCMono><pAliqMonoUF>1.2000</pAliqMonoUF><vIBSMonoUF>12.00</vIBSMonoUF><pAliqMonoMun>0.6000</pAliqMonoMun><vIBSMonoMun>6.00</vIBSMonoMun><vIBSMono>18.00</vIBSMono></gMonoPadrao></gIBSMonoAdValorem>\
+         <gCBSMonoAdRem><gMonoPadrao><qBCMono>100.0000</qBCMono><adRemCBS>0.1000</adRemCBS><vCBSMono>10.00</vCBSMono></gMonoPadrao></gCBSMonoAdRem>\
+         <gCBSMonoAdValorem><gMonoPadrao><vBCMono>1000.00</vBCMono><pAliqMonoCBS>0.9000</pAliqMonoCBS><vCBSMono>9.00</vCBSMono></gMonoPadrao></gCBSMonoAdValorem>\
+         <vTotIBSMonoItem>83.00</vTotIBSMonoItem><vTotCBSMonoItem>44.00</vTotCBSMonoItem>\
+         </gIBSCBSMono></IBSCBS>"
+    );
 }
 
 // ── Coverage: XML building for dev_trib and red sub-elements in gIBSUF/gIBSMun/gCBS ──
@@ -317,48 +415,6 @@ fn ibs_cbs_with_dev_trib_and_red_in_all_groups() {
     assert!(xml.contains("<gRed><pRedAliq>10.0000</pRedAliq><pAliqEfet>8.1000</pAliqEfet></gRed>"));
 }
 
-// ── Coverage: Monofasico XML with reten, ret and dif sub-groups ─────
-
-#[test]
-fn ibs_cbs_mono_with_reten_ret_dif_xml() {
-    let mono = GIbsCbsMonoData::new("15.00", "10.00")
-        .g_mono_padrao(GMonoPadraoData::new(
-            "100.0000", "0.1500", "0.1000", "15.00", "10.00",
-        ))
-        .g_mono_reten(GMonoRetenData::new(
-            "200.00", "0.2000", "40.00", "0.1000", "20.00",
-        ))
-        .g_mono_ret(GMonoRetData::new(
-            "150.00", "0.1500", "22.50", "0.0800", "12.00",
-        ))
-        .g_mono_dif(GMonoDifData::new("10.0000", "1.50", "5.0000", "0.50"));
-    let data = IbsCbsData::new("02", "87654321").g_ibs_cbs_mono(mono);
-    let xml = build_ibs_cbs_xml(&data);
-
-    // gMonoReten
-    assert!(xml.contains("<gMonoReten>"));
-    assert!(xml.contains("<qBCMonoReten>200.00</qBCMonoReten>"));
-    assert!(xml.contains("<adRemIBSReten>0.2000</adRemIBSReten>"));
-    assert!(xml.contains("<vIBSMonoReten>40.00</vIBSMonoReten>"));
-    assert!(xml.contains("<adRemCBSReten>0.1000</adRemCBSReten>"));
-    assert!(xml.contains("<vCBSMonoReten>20.00</vCBSMonoReten>"));
-
-    // gMonoRet
-    assert!(xml.contains("<gMonoRet>"));
-    assert!(xml.contains("<qBCMonoRet>150.00</qBCMonoRet>"));
-    assert!(xml.contains("<adRemIBSRet>0.1500</adRemIBSRet>"));
-    assert!(xml.contains("<vIBSMonoRet>22.50</vIBSMonoRet>"));
-    assert!(xml.contains("<adRemCBSRet>0.0800</adRemCBSRet>"));
-    assert!(xml.contains("<vCBSMonoRet>12.00</vCBSMonoRet>"));
-
-    // gMonoDif
-    assert!(xml.contains("<gMonoDif>"));
-    assert!(xml.contains("<pDifIBS>10.0000</pDifIBS>"));
-    assert!(xml.contains("<vIBSMonoDif>1.50</vIBSMonoDif>"));
-    assert!(xml.contains("<pDifCBS>5.0000</pDifCBS>"));
-    assert!(xml.contains("<vCBSMonoDif>0.50</vCBSMonoDif>"));
-}
-
 // ── Coverage: IBSCBSTot with gMono block ────────────────────────────
 
 #[test]
@@ -372,14 +428,14 @@ fn ibs_cbs_tot_with_g_mono() {
     data.g_mono_v_cbs_mono_ret = Some("12.00".into());
     let xml = build_ibs_cbs_tot_xml(&data);
 
-    assert!(xml.contains("<gMono>"));
-    assert!(xml.contains("<vIBSMono>15.00</vIBSMono>"));
-    assert!(xml.contains("<vCBSMono>10.00</vCBSMono>"));
-    assert!(xml.contains("<vIBSMonoReten>40.00</vIBSMonoReten>"));
-    assert!(xml.contains("<vCBSMonoReten>20.00</vCBSMonoReten>"));
-    assert!(xml.contains("<vIBSMonoRet>22.50</vIBSMonoRet>"));
-    assert!(xml.contains("<vCBSMonoRet>12.00</vCBSMonoRet>"));
-    assert!(xml.contains("</gMono>"));
+    assert_eq!(
+        xml,
+        "<IBSCBSTot><vBCIBSCBS>2000.00</vBCIBSCBS><gMono>\
+         <vIBSMono>15.00</vIBSMono><vCBSMono>10.00</vCBSMono>\
+         <vIBSMonoReten>40.00</vIBSMonoReten><vCBSMonoReten>20.00</vCBSMonoReten>\
+         <vIBSMonoRet>22.50</vIBSMonoRet><vCBSMonoRet>12.00</vCBSMonoRet>\
+         </gMono></IBSCBSTot>"
+    );
 }
 
 // ── Coverage: IBSCBSTot with gMono using defaults ───────────────────

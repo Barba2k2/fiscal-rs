@@ -71,6 +71,8 @@ pub struct InvoiceBuilder<State = Draft> {
     // IDE overrides
     operation_type: Option<u8>,
     purpose_code: Option<u8>,
+    tp_nf_debito: Option<String>,
+    tp_nf_credito: Option<String>,
     destination_indicator: Option<String>,
     intermediary_indicator: Option<String>,
     emission_process: Option<String>,
@@ -145,6 +147,8 @@ impl InvoiceBuilder<Draft> {
             exit_at: None,
             operation_type: None,
             purpose_code: None,
+            tp_nf_debito: None,
+            tp_nf_credito: None,
             destination_indicator: None,
             intermediary_indicator: None,
             emission_process: None,
@@ -283,6 +287,18 @@ impl InvoiceBuilder<Draft> {
     /// Override the invoice purpose code (finNFe, default: 1).
     pub fn purpose_code(mut self, v: u8) -> Self {
         self.purpose_code = Some(v);
+        self
+    }
+
+    /// Set the debit note type (tpNFDebito, 2 digits, e.g. `"01"`..`"09"`).
+    pub fn tp_nf_debito(mut self, v: impl Into<String>) -> Self {
+        self.tp_nf_debito = Some(v.into());
+        self
+    }
+
+    /// Set the credit note type (tpNFCredito, 2 digits, e.g. `"01"`..`"06"`).
+    pub fn tp_nf_credito(mut self, v: impl Into<String>) -> Self {
+        self.tp_nf_credito = Some(v.into());
         self
     }
 
@@ -504,6 +520,8 @@ impl InvoiceBuilder<Draft> {
             exit_at: self.exit_at,
             operation_type: self.operation_type,
             purpose_code: self.purpose_code,
+            tp_nf_debito: self.tp_nf_debito,
+            tp_nf_credito: self.tp_nf_credito,
             destination_indicator: self.destination_indicator,
             intermediary_indicator: self.intermediary_indicator,
             emission_process: self.emission_process,
@@ -556,6 +574,8 @@ impl InvoiceBuilder<Draft> {
             exit_at: data.exit_at,
             operation_type: data.operation_type,
             purpose_code: data.purpose_code,
+            tp_nf_debito: data.tp_nf_debito,
+            tp_nf_credito: data.tp_nf_credito,
             destination_indicator: data.destination_indicator,
             intermediary_indicator: data.intermediary_indicator,
             emission_process: data.emission_process,
@@ -665,6 +685,8 @@ impl InvoiceBuilder<Built> {
             exit_at: self.exit_at,
             operation_type: self.operation_type,
             purpose_code: self.purpose_code,
+            tp_nf_debito: self.tp_nf_debito,
+            tp_nf_credito: self.tp_nf_credito,
             destination_indicator: self.destination_indicator,
             intermediary_indicator: self.intermediary_indicator,
             emission_process: self.emission_process,
