@@ -2680,3 +2680,25 @@ fn ibs_cbs_only_item_refuses_another_tax_group() {
 
     assert!(build_det(&item, &sample_build_data()).is_err());
 }
+
+#[test]
+fn icms_base_follows_the_explicit_value_and_defaults_to_the_item_total() {
+    let data = sample_build_data();
+    let mut item = sample_item();
+    item.icms_cst = "00".to_string();
+    item.icms_rate = Rate(1800);
+    item.icms_amount = Cents(3600);
+    let mut regular = data.clone();
+    regular.issuer.tax_regime = crate::types::TaxRegime::Normal;
+
+    let gross = build_det(&item, &regular).expect("build_det should succeed");
+    assert!(
+        gross.xml.contains("<vBC>299.50</vBC><pICMS>"),
+        "{}",
+        gross.xml
+    );
+
+    let net = build_det(&item.icms_v_bc(Cents(20000)), &regular).expect("build_det should succeed");
+    assert!(net.xml.contains("<vBC>200.00</vBC><pICMS>"), "{}", net.xml);
+    assert_eq!(net.icms_totals.v_bc, Cents(20000));
+}

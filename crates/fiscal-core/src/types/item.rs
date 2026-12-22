@@ -93,6 +93,9 @@ pub struct InvoiceItemData {
     // ── ICMS ────────────────────────────────────────────────────────────────
     /// ICMS CST or CSOSN code (2–3 digits).
     pub icms_cst: String,
+    /// ICMS calculation base (`vBC`). Defaults to the gross item total when absent;
+    /// set it when an unconditional discount lowers the base.
+    pub icms_v_bc: Option<Cents>,
     /// ICMS rate applied to this item (`pICMS`).
     pub icms_rate: Rate,
     /// ICMS value for this item (`vICMS`).
@@ -292,6 +295,7 @@ impl InvoiceItemData {
             v_outro: None,
             orig: None,
             icms_cst: icms_cst.into(),
+            icms_v_bc: None,
             icms_rate,
             icms_amount,
             icms_mod_bc: None,
@@ -486,6 +490,12 @@ impl InvoiceItemData {
     /// Set the ICMS base calculation modality.
     pub fn icms_mod_bc(mut self, v: i64) -> Self {
         self.icms_mod_bc = Some(v);
+        self
+    }
+
+    /// Set the ICMS calculation base (`vBC`), for items with a discount.
+    pub fn icms_v_bc(mut self, v: Cents) -> Self {
+        self.icms_v_bc = Some(v);
         self
     }
     /// Set the ICMS base reduction rate.
